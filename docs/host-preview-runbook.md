@@ -52,3 +52,18 @@ real bootstrap/recovery, 72-hour soak, real source/license inspections and trans
 protected real experiments/hidden tests, two real repositories, independent security
 and RC review, and the real thirty-day G8 protocol. A complete fixture ledger cannot
 satisfy any of those real-execution requirements.
+
+## Offline evidence readback
+
+Use the read-only `verifyOfflineEvidence` library from `packages/observability` to
+review generated milestone or task bundles. Supply the original `report.json`
+bytes, a Map containing exactly the declared artifact bytes, and a separately
+trusted report SHA-256, run ID, task ID and full evaluated commit. Record the
+expected identity and report digest on a separate trusted channel at handoff;
+computing the expected digest from whatever report arrived proves no provenance.
+
+The verifier does not open paths or run checks. It binds the original report,
+every declared artifact (including the environment and check logs), and the
+check summary. An intact failing bundle verifies integrity with
+`checksPassed: false`. All outputs still have `productClaim: NOT_VERIFIED`;
+this does not replace independent reviewer sign-off, G2, or provider evidence.

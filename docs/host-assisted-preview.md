@@ -95,3 +95,31 @@ Generated artifacts/PREVIEW and per-task preview evidence contain the exact comm
 working-tree cleanliness, logs/exit codes, environment and SHA-256 hashes. Every
 preview task stays NOT_VERIFIED for original acceptance. Passing fixture tests is
 not a waiver for real gates. Independent review is recorded separately.
+
+### Run readback in a separate reviewer session
+
+Copy the report directory to a private local directory that is not being
+written by the producer. Supply the expected digest and identity from the
+separate trusted handoff, not from the report in that directory:
+
+```sh
+node apps/cli/src/review-offline-evidence.ts \
+  --bundle "$BUNDLE_DIR" --report-sha256 "$TRUSTED_REPORT_SHA256" \
+  --run-id "$TRUSTED_RUN_ID" --task-id "$TRUSTED_TASK_ID" \
+  --commit "$TRUSTED_FULL_COMMIT"
+```
+
+Use the directory's physical path (no symlink aliases). It must contain only
+the flat report and its declared regular files. The reader does not open remote
+resources, execute anything, or modify files. The CLI caps the report at 1 MiB,
+artifacts at 8 MiB each and 32 MiB total, and the artifact count at 128. An
+oversized bundle needs separate review; do not interpret it as corrupted.
+
+| Exit | What it means |
+| --- | --- |
+| 0 | Evidence matches and the recorded checks passed |
+| 2 | Evidence matches, but at least one recorded check failed |
+| 1 | Evidence could not be verified, or arguments were invalid |
+
+Every outcome keeps `productClaim: NOT_VERIFIED`. A digest proves matching
+bytes, not that the recorded checks give an independent signer enough evidence.
