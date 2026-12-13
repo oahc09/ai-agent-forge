@@ -67,3 +67,42 @@ every declared artifact (including the environment and check logs), and the
 check summary. An intact failing bundle verifies integrity with
 `checksPassed: false`. All outputs still have `productClaim: NOT_VERIFIED`;
 this does not replace independent reviewer sign-off, G2, or provider evidence.
+
+### Batch review (up to 32 bundles)
+
+The release reviewer can review a whole set without running Forge. A trusted
+publisher prepares a manifest with `schemaVersion: 1` and a `bundles` array,
+each row containing `bundle` (one flat subdirectory of the batch root),
+`reportSha256`, `evaluatedCommit` (full 40-character SHA), `runId` and `taskId`.
+Save it as two-space JSON ending in one newline. Supply the manifest SHA-256
+over an independent trusted channel. Computing it from an untrusted bundle
+does not establish provenance.
+
+```sh
+node apps/cli/src/review-offline-batch.ts --root /path/to/bundles \
+  --manifest /path/to/batch-pins.json --manifest-sha256 TRUSTED_SHA256
+```
+
+Example manifest shape (replace the values with the publisher's pins):
+
+```json
+{
+  "schemaVersion": 1,
+  "bundles": [
+    {
+      "bundle": "M3-01",
+      "reportSha256": "<64 lowercase hex characters>",
+      "evaluatedCommit": "<40 lowercase hex characters>",
+      "runId": "<run-id>",
+      "taskId": "M3-01"
+    }
+  ]
+}
+```
+
+Exit 0: all bundles passed. Exit 2: every bundle was authentic, but a
+recorded check failed. Exit 1: a bundle could not be verified or the
+manifest was invalid (takes precedence over a recorded check failure).
+Only the manifest's named bundles are reviewed; unrelated folders do not count.
+A damaged row does not stop review of other rows. This is read-only and
+does not attest runtime execution, providers, G2, or product acceptance.
