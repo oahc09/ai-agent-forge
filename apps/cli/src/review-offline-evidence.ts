@@ -9,7 +9,7 @@ const MiB = 1024 * 1024;
 const maxArtifacts = 128;
 const flatName = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
 
-function readBoundedFile(path: string, limit: number) {
+export function readBoundedFile(path: string, limit: number) {
   const before = lstatSync(path, {bigint:true});
   if (!before.isFile() || before.nlink !== 1n) throw Error('Evidence must be a regular file with exactly one hard link');
   const fd = openSync(path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0));
